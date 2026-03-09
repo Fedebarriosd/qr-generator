@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Códigos QR</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e0f7fa 0%, #e0fdf4 50%, #ccfbf1 100%);
+      padding: 2rem 1rem;
+      color: #1a1a1a;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+
+    /* Header */
+    .header { text-align: center; margin-bottom: 2rem; }
+    .header-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 64px; height: 64px; border-radius: 16px; margin-bottom: 1rem;
+      background: linear-gradient(135deg, #06b6d4, #0d9488);
+    }
+    .header-icon svg { width: 32px; height: 32px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    h1 {
+      font-size: 2.2rem; font-weight: 700; margin-bottom: .5rem;
+      background: linear-gradient(135deg, #06b6d4, #0d9488);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { color: #0f766e; font-size: 1.05rem; }
+
+    /* Card */
+    .card { background: white; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.1); overflow: hidden; }
+
+    /* Tabs */
+    .tabs { display: flex; border-bottom: 1px solid #ccfbf1; }
+    .tab {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 1rem; font-size: .9rem; font-weight: 500; cursor: pointer;
+      border: none; background: none; color: #6b7280; transition: all .2s;
+    }
+    .tab svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tab.active { color: #0d9488; border-bottom: 2px solid #0d9488; background: #f0fdfa; }
+    .tab:hover:not(.active) { color: #374151; background: #f9fafb; }
+
+    /* Content grid */
+    .content { padding: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    @media (max-width: 640px) { .content { grid-template-columns: 1fr; } }
+
+    /* Form */
+    .section-title { font-size: 1.4rem; font-weight: 600; margin-bottom: 1.5rem; color: #1a1a1a; }
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: .85rem; font-weight: 500; color: #0f766e; margin-bottom: .4rem; }
+    .field input, .field textarea {
+      width: 100%; padding: .75rem 1rem; border: 1px solid #99f6e4;
+      border-radius: 12px; font-size: .95rem; outline: none;
+      transition: all .2s; font-family: inherit; color: #1a1a1a;
+    }
+    .field input:focus, .field textarea:focus { border-color: #06b6d4; box-shadow: 0 0 0 3px rgba(6,182,212,.15); }
+    .field textarea { resize: none; height: 110px; }
+    .field-hint { font-size: .75rem; color: #5eead4; margin-top: .3rem; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: .75rem 1.25rem; border-radius: 12px; font-size: .9rem;
+      font-weight: 500; cursor: pointer; border: none; transition: all .2s; width: 100%;
+    }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #0d9488); color: white; box-shadow: 0 4px 15px rgba(6,182,212,.3); }
+    .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+    .btn-secondary { background: #ccfbf1; color: #0f766e; }
+    .btn-secondary:hover { background: #99f6e4; }
+    .btn-reset { background: #f0fdfa; color: #0f766e; margin-top: 1rem; }
+    .btn-row { display: flex; gap: .75rem; margin-top: 1rem; }
+    .btn-row .btn { flex: 1; }
+    .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* QR panel */
+    .qr-panel { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+    .qr-box {
+      background: #f0fdfa; border-radius: 16px; padding: 2rem;
+      width: 100%; max-width: 320px; min-height: 200px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .qr-box canvas { border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,.08); max-width: 100%; }
+    .qr-hint { font-size: .85rem; color: #0d9488; margin-top: .75rem; text-align: center; }
+    .qr-empty-icon svg { width: 64px; height: 64px; stroke: #99f6e4; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .qr-empty-text { color: #5eead4; margin-top: .75rem; font-size: .9rem; text-align: center; }
+    .qr-data-box {
+      width: 100%; max-width: 320px; background: #ccfbf1;
+      border-radius: 12px; padding: .75rem 1rem;
+    }
+    .qr-data-label { font-size: .8rem; font-weight: 500; color: #0f766e; margin-bottom: .4rem; }
+    .qr-data-pre { font-size: .75rem; color: #0f766e; white-space: pre-wrap; word-break: break-all; max-height: 100px; overflow-y: auto; }
+
+    /* Footer */
+    .footer { text-align: center; margin-top: 2rem; font-size: .85rem; color: #0d9488; }
+
+    /* Panel visibility */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Copied state */
+    .copied-icon { stroke: #059669 !important; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/></svg>
+    </div>
+    <h1>Generador de Códigos QR</h1>
+    <p class="subtitle">Genera códigos QR para URLs, texto e información de contacto</p>
+  </div>
+
+  <div class="card">
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="url" onclick="switchTab('url')">
+        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+        URL
+      </button>
+      <button class="tab" data-tab="text" onclick="switchTab('text')">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        Texto
+      </button>
+      <button class="tab" data-tab="contact" onclick="switchTab('contact')">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Contacto
+      </button>
+    </div>
+
+    <div class="content">
+      <!-- Left: forms -->
+      <div>
+        <!-- URL panel -->
+        <div class="tab-panel active" id="panel-url">
+          <p class="section-title">Ingresá una URL</p>
+          <div class="field">
+            <label>URL del Sitio Web</label>
+            <input type="url" id="urlInput" placeholder="ejemplo.com o https://ejemplo.com" oninput="updateQR()" />
+            <p class="field-hint">Si no incluís http://, se agrega https:// automáticamente.</p>
+          </div>
+        </div>
+
+        <!-- Text panel -->
+        <div class="tab-panel" id="panel-text">
+          <p class="section-title">Ingresá texto</p>
+          <div class="field">
+            <label>Contenido de Texto</label>
+            <textarea id="textInput" placeholder="Ingresá cualquier texto para generar el código QR..." oninput="updateQR()"></textarea>
+          </div>
+        </div>
+
+        <!-- Contact panel -->
+        <div class="tab-panel" id="panel-contact">
+          <p class="section-title">Información de Contacto</p>
+          <div class="two-col">
+            <div class="field">
+              <label>Nombre</label>
+              <input type="text" id="firstName" placeholder="Juan" oninput="updateQR()" />
+            </div>
+            <div class="field">
+              <label>Apellido</label>
+              <input type="text" id="lastName" placeholder="Pérez" oninput="updateQR()" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Teléfono</label>
+            <input type="tel" id="phone" placeholder="+595 21 123 456" oninput="updateQR()" />
+          </div>
+          <div class="field">
+            <label>Correo Electrónico</label>
+            <input type="email" id="email" placeholder="juan@ejemplo.com" oninput="updateQR()" />
+          </div>
+          <div class="field">
+            <label>Organización</label>
+            <input type="text" id="org" placeholder="Nombre de la empresa" oninput="updateQR()" />
+          </div>
+          <div class="field">
+            <label>Sitio Web</label>
+            <input type="url" id="contactUrl" placeholder="https://ejemplo.com" oninput="updateQR()" />
+          </div>
+        </div>
+
+        <button class="btn btn-reset" onclick="resetForm()">Limpiar todos los campos</button>
+      </div>
+
+      <!-- Right: QR display -->
+      <div class="qr-panel">
+        <p class="section-title">Código QR Generado</p>
+
+        <div class="qr-box" id="qrBox">
+          <div class="qr-empty-icon" id="qrEmpty">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/></svg>
+            <p class="qr-empty-text">Completá el formulario para generar tu código QR</p>
+          </div>
+          <canvas id="qrCanvas" style="display:none;"></canvas>
+          <p class="qr-hint" id="qrHint" style="display:none;">Escaneá este código QR con tu dispositivo</p>
+        </div>
+
+        <div class="btn-row" id="actionRow" style="display:none; width:100%; max-width:320px;">
+          <button class="btn btn-primary" onclick="downloadQR()">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar
+          </button>
+          <button class="btn btn-secondary" id="copyBtn" onclick="copyData()">
+            <svg id="copyIcon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            <span id="copyLabel">Copiar datos</span>
+          </button>
+        </div>
+
+        <div id="dataBox" class="qr-data-box" style="display:none;">
+          <p class="qr-data-label">Datos del código QR:</p>
+          <pre class="qr-data-pre" id="dataPreview"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer">
+    <a href="https://www.fedebarriosd.com" target="_blank" style="color:#0d9488; text-decoration:none; font-weight:500;">FedeB</a>
+    &bull;
+    <a href="LICENSE" title="GNU Affero General Public License v3.0" style="color:#0d9488; text-decoration:none;">AGPL-3.0</a>
+    &bull;
+    <a href="https://github.com/Fedebarriosd/qr-generator" target="_blank" style="color:#0d9488; text-decoration:none;">Código fuente</a>
+  </p>
+</div>
+
+<script>
+  let activeTab = 'url';
+  let currentData = '';
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+    document.getElementById(`panel-${tab}`).classList.add('active');
+    activeTab = tab;
+    updateQR();
+  }
+
+  function getData() {
+    if (activeTab === 'url') {
+      const v = document.getElementById('urlInput').value.trim();
+      if (!v) return '';
+      return (v.startsWith('http://') || v.startsWith('https://')) ? v : 'https://' + v;
+    }
+    if (activeTab === 'text') {
+      return document.getElementById('textInput').value.trim();
+    }
+    if (activeTab === 'contact') {
+      const fn = document.getElementById('firstName').value.trim();
+      const ln = document.getElementById('lastName').value.trim();
+      const ph = document.getElementById('phone').value.trim();
+      const em = document.getElementById('email').value.trim();
+      const og = document.getElementById('org').value.trim();
+      const ur = document.getElementById('contactUrl').value.trim();
+      if (!fn && !ln && !ph && !em) return '';
+      return `BEGIN:VCARD\nVERSION:3.0\nFN:${fn} ${ln}\nN:${ln};${fn};;;\nORG:${og}\nTEL:${ph}\nEMAIL:${em}\nURL:${ur}\nEND:VCARD`;
+    }
+    return '';
+  }
+
+  function updateQR() {
+    const data = getData();
+    currentData = data;
+    const canvas = document.getElementById('qrCanvas');
+    const empty = document.getElementById('qrEmpty');
+    const hint = document.getElementById('qrHint');
+    const actionRow = document.getElementById('actionRow');
+    const dataBox = document.getElementById('dataBox');
+    const preview = document.getElementById('dataPreview');
+
+    if (!data) {
+      canvas.style.display = 'none';
+      hint.style.display = 'none';
+      empty.style.display = 'flex';
+      empty.style.flexDirection = 'column';
+      empty.style.alignItems = 'center';
+      actionRow.style.display = 'none';
+      dataBox.style.display = 'none';
+      return;
+    }
+
+    new QRious({ element: canvas, value: data, size: 280, background: 'white', foreground: '#000', level: 'M' });
+    canvas.style.display = 'block';
+    hint.style.display = 'block';
+    empty.style.display = 'none';
+    actionRow.style.display = 'flex';
+    dataBox.style.display = 'block';
+    preview.textContent = data;
+  }
+
+  function downloadQR() {
+    if (!currentData) return;
+    const canvas = document.getElementById('qrCanvas');
+    const link = document.createElement('a');
+    link.download = `qr-${activeTab}.png`;
+    link.href = canvas.toDataURL();
+    link.click();
+  }
+
+  function copyData() {
+    if (!currentData) return;
+    navigator.clipboard.writeText(currentData).then(() => {
+      document.getElementById('copyLabel').textContent = '¡Copiado!';
+      document.getElementById('copyIcon').innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+      document.getElementById('copyIcon').style.stroke = '#059669';
+      setTimeout(() => {
+        document.getElementById('copyLabel').textContent = 'Copiar datos';
+        document.getElementById('copyIcon').innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>';
+        document.getElementById('copyIcon').style.stroke = '';
+      }, 2000);
+    });
+  }
+
+  function resetForm() {
+    ['urlInput','textInput','firstName','lastName','phone','email','org','contactUrl'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    updateQR();
+  }
+</script>
+</body>
+</html>
