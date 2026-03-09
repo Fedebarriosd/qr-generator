@@ -95,31 +95,65 @@
 
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+
+    /* Language toggle */
+    .lang-toggle {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: .45rem .8rem;
+      border-radius: 10px;
+      border: 1.5px solid #99f6e4;
+      background: white;
+      color: #0f766e;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+      transition: all .2s;
+      font-family: inherit;
+      z-index: 100;
+    }
+    .lang-toggle:hover { background: #f0fdfa; border-color: #06b6d4; }
+    .lang-toggle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   </style>
 </head>
 <body>
+
+<button class="lang-toggle" onclick="toggleLang()" id="langBtn" aria-label="Switch language">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+  <span id="langLabel">ES</span>
+</button>
+
 <div class="container">
   <div class="header">
     <div class="header-icon">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/></svg>
     </div>
-    <h1>QR Code Generator</h1>
-    <p class="subtitle">Generate QR codes for URLs, text, and contact information</p>
+    <h1 data-i18n="title">QR Code Generator</h1>
+    <p class="subtitle" data-i18n="subtitle">Generate QR codes for URLs, text, contact information, and WhatsApp chats</p>
   </div>
 
   <div class="card">
     <div class="tabs">
       <button class="tab active" data-tab="url" onclick="switchTab('url')">
         <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
-        URL
+        <span data-i18n="tab_url">URL</span>
       </button>
       <button class="tab" data-tab="text" onclick="switchTab('text')">
         <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-        Text
+        <span data-i18n="tab_text">Text</span>
       </button>
       <button class="tab" data-tab="contact" onclick="switchTab('contact')">
         <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        Contact
+        <span data-i18n="tab_contact">Contact</span>
+      </button>
+      <button class="tab" data-tab="whatsapp" onclick="switchTab('whatsapp')">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
+        <span data-i18n="tab_whatsapp">WhatsApp</span>
       </button>
     </div>
 
@@ -127,83 +161,100 @@
       <div>
         <!-- URL panel -->
         <div class="tab-panel active" id="panel-url">
-          <p class="section-title">Enter a URL</p>
+          <p class="section-title" data-i18n="section_url">Enter a URL</p>
           <div class="field">
-            <label>Website URL</label>
-            <input type="url" id="urlInput" placeholder="example.com or https://example.com" oninput="updateQR()" />
-            <p class="field-hint">If you don't include http://, https:// will be added automatically.</p>
+            <label data-i18n="label_url">Website URL</label>
+            <input type="url" id="urlInput" data-i18n-placeholder="placeholder_url" placeholder="example.com or https://example.com" oninput="updateQR()" />
+            <p class="field-hint" data-i18n="hint_url">If you don't include http://, https:// will be added automatically.</p>
           </div>
         </div>
 
         <!-- Text panel -->
         <div class="tab-panel" id="panel-text">
-          <p class="section-title">Enter text</p>
+          <p class="section-title" data-i18n="section_text">Enter text</p>
           <div class="field">
-            <label>Text content</label>
-            <textarea id="textInput" placeholder="Enter any text to generate a QR code..." oninput="updateQR()"></textarea>
+            <label data-i18n="label_text">Text content</label>
+            <textarea id="textInput" data-i18n-placeholder="placeholder_text" placeholder="Enter any text to generate a QR code..." oninput="updateQR()"></textarea>
           </div>
         </div>
 
         <!-- Contact panel -->
         <div class="tab-panel" id="panel-contact">
-          <p class="section-title">Contact information</p>
+          <p class="section-title" data-i18n="section_contact">Contact information</p>
           <div class="two-col">
             <div class="field">
-              <label>First name</label>
-              <input type="text" id="firstName" placeholder="John" oninput="updateQR()" />
+              <label data-i18n="label_firstname">First name</label>
+              <input type="text" id="firstName" data-i18n-placeholder="placeholder_firstname" placeholder="John" oninput="updateQR()" />
             </div>
             <div class="field">
-              <label>Last name</label>
-              <input type="text" id="lastName" placeholder="Doe" oninput="updateQR()" />
+              <label data-i18n="label_lastname">Last name</label>
+              <input type="text" id="lastName" data-i18n-placeholder="placeholder_lastname" placeholder="Doe" oninput="updateQR()" />
             </div>
           </div>
           <div class="field">
-            <label>Phone number</label>
+            <label data-i18n="label_phone">Phone number</label>
             <input type="tel" id="phone" placeholder="+1 (555) 123-4567" oninput="updateQR()" />
           </div>
           <div class="field">
-            <label>Email address</label>
-            <input type="email" id="email" placeholder="john.doe@example.com" oninput="updateQR()" />
+            <label data-i18n="label_email">Email address</label>
+            <input type="email" id="email" data-i18n-placeholder="placeholder_email" placeholder="john.doe@example.com" oninput="updateQR()" />
           </div>
           <div class="field">
-            <label>Organization</label>
-            <input type="text" id="org" placeholder="Company name" oninput="updateQR()" />
+            <label data-i18n="label_org">Organization</label>
+            <input type="text" id="org" data-i18n-placeholder="placeholder_org" placeholder="Company name" oninput="updateQR()" />
           </div>
           <div class="field">
-            <label>Website</label>
+            <label data-i18n="label_website">Website</label>
             <input type="url" id="contactUrl" placeholder="https://example.com" oninput="updateQR()" />
           </div>
         </div>
 
-        <button class="btn btn-reset" onclick="resetForm()">Clear all fields</button>
+        <!-- WhatsApp panel -->
+        <div class="tab-panel" id="panel-whatsapp">
+          <p class="section-title" data-i18n="section_whatsapp">WhatsApp chat link</p>
+          <div class="field">
+            <label data-i18n="label_wa_phone">Phone number</label>
+            <input type="tel" id="waPhone" placeholder="+1 555 123 4567" oninput="updateQR()" />
+            <p class="field-hint" data-i18n="hint_wa_phone">Include country code (e.g. +1 for US, +44 for UK). Spaces and dashes are fine.</p>
+          </div>
+          <div class="field">
+            <label>
+              <span data-i18n="label_wa_message">Pre-filled message</span>
+              <span style="font-weight:400; color:#5eead4;" data-i18n="optional"> (optional)</span>
+            </label>
+            <textarea id="waMessage" data-i18n-placeholder="placeholder_wa_message" placeholder="Hello! I'd like to get in touch..." oninput="updateQR()"></textarea>
+          </div>
+        </div>
+
+        <button class="btn btn-reset" onclick="resetForm()" data-i18n="btn_clear">Clear all fields</button>
       </div>
 
       <!-- QR display -->
       <div class="qr-panel">
-        <p class="section-title">Generated QR Code</p>
+        <p class="section-title" data-i18n="section_qr">Generated QR Code</p>
 
         <div class="qr-box" id="qrBox">
           <div class="qr-empty-icon" id="qrEmpty">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/></svg>
-            <p class="qr-empty-text">Fill in the form to generate your QR code</p>
+            <p class="qr-empty-text" data-i18n="qr_empty">Fill in the form to generate your QR code</p>
           </div>
           <canvas id="qrCanvas" style="display:none;"></canvas>
-          <p class="qr-hint" id="qrHint" style="display:none;">Scan this QR code with your device</p>
+          <p class="qr-hint" id="qrHint" style="display:none;" data-i18n="qr_hint">Scan this QR code with your device</p>
         </div>
 
         <div class="btn-row" id="actionRow" style="display:none; width:100%; max-width:320px;">
           <button class="btn btn-primary" onclick="downloadQR()">
             <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download
+            <span data-i18n="btn_download">Download</span>
           </button>
           <button class="btn btn-secondary" id="copyBtn" onclick="copyData()">
             <svg id="copyIcon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-            <span id="copyLabel">Copy data</span>
+            <span id="copyLabel" data-i18n="btn_copy">Copy data</span>
           </button>
         </div>
 
         <div id="dataBox" class="qr-data-box" style="display:none;">
-          <p class="qr-data-label">QR code data:</p>
+          <p class="qr-data-label" data-i18n="qr_data_label">QR code data:</p>
           <pre class="qr-data-pre" id="dataPreview"></pre>
         </div>
       </div>
@@ -220,6 +271,113 @@
 </div>
 
 <script>
+  // ── Translations ────────────────────────────────────────────────────────────
+  const translations = {
+    en: {
+      title:               'QR Code Generator',
+      subtitle:            'Generate QR codes for URLs, text, contact information, and WhatsApp chats',
+      tab_url:             'URL',
+      tab_text:            'Text',
+      tab_contact:         'Contact',
+      tab_whatsapp:        'WhatsApp',
+      section_url:         'Enter a URL',
+      section_text:        'Enter text',
+      section_contact:     'Contact information',
+      section_whatsapp:    'WhatsApp chat link',
+      section_qr:          'Generated QR Code',
+      label_url:           'Website URL',
+      hint_url:            "If you don't include http://, https:// will be added automatically.",
+      label_text:          'Text content',
+      label_firstname:     'First name',
+      label_lastname:      'Last name',
+      label_phone:         'Phone number',
+      label_email:         'Email address',
+      label_org:           'Organization',
+      label_website:       'Website',
+      label_wa_phone:      'Phone number',
+      hint_wa_phone:       'Include country code (e.g. +1 for US, +44 for UK). Spaces and dashes are fine.',
+      label_wa_message:    'Pre-filled message',
+      optional:            ' (optional)',
+      btn_clear:           'Clear all fields',
+      btn_download:        'Download',
+      btn_copy:            'Copy data',
+      btn_copied:          'Copied!',
+      qr_empty:            'Fill in the form to generate your QR code',
+      qr_hint:             'Scan this QR code with your device',
+      qr_data_label:       'QR code data:',
+      placeholder_url:     'example.com or https://example.com',
+      placeholder_text:    'Enter any text to generate a QR code...',
+      placeholder_firstname: 'John',
+      placeholder_lastname:  'Doe',
+      placeholder_email:   'john.doe@example.com',
+      placeholder_org:     'Company name',
+      placeholder_wa_message: "Hello! I'd like to get in touch...",
+    },
+    es: {
+      title:               'Generador de Código QR',
+      subtitle:            'Genera códigos QR para URLs, texto, información de contacto y chats de WhatsApp',
+      tab_url:             'URL',
+      tab_text:            'Texto',
+      tab_contact:         'Contacto',
+      tab_whatsapp:        'WhatsApp',
+      section_url:         'Ingresa una URL',
+      section_text:        'Ingresa texto',
+      section_contact:     'Información de contacto',
+      section_whatsapp:    'Enlace de chat de WhatsApp',
+      section_qr:          'Código QR generado',
+      label_url:           'URL del sitio web',
+      hint_url:            'Si no incluyes http://, se añadirá https:// automáticamente.',
+      label_text:          'Contenido de texto',
+      label_firstname:     'Nombre',
+      label_lastname:      'Apellido',
+      label_phone:         'Número de teléfono',
+      label_email:         'Correo electrónico',
+      label_org:           'Organización',
+      label_website:       'Sitio web',
+      label_wa_phone:      'Número de teléfono',
+      hint_wa_phone:       'Incluye el código de país (ej. +54 para Argentina, +34 para España). Los espacios y guiones están bien.',
+      label_wa_message:    'Mensaje predeterminado',
+      optional:            ' (opcional)',
+      btn_clear:           'Limpiar todo',
+      btn_download:        'Descargar',
+      btn_copy:            'Copiar datos',
+      btn_copied:          '¡Copiado!',
+      qr_empty:            'Completa el formulario para generar tu código QR',
+      qr_hint:             'Escanea este código QR con tu dispositivo',
+      qr_data_label:       'Datos del código QR:',
+      placeholder_url:     'ejemplo.com o https://ejemplo.com',
+      placeholder_text:    'Escribe cualquier texto para generar un código QR...',
+      placeholder_firstname: 'Juan',
+      placeholder_lastname:  'García',
+      placeholder_email:   'juan.garcia@ejemplo.com',
+      placeholder_org:     'Nombre de la empresa',
+      placeholder_wa_message: '¡Hola! Me gustaría ponerme en contacto...',
+    },
+  };
+
+  // ── Language state ───────────────────────────────────────────────────────────
+  let currentLang = localStorage.getItem('qr-lang') || 'en';
+
+  function applyLang(lang) {
+    const t = translations[lang];
+    document.documentElement.lang = lang;
+    document.title = t.title;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = t[el.dataset.i18n] ?? el.textContent;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      el.placeholder = t[el.dataset.i18nPlaceholder] ?? el.placeholder;
+    });
+    document.getElementById('langLabel').textContent = lang === 'en' ? 'ES' : 'EN';
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === 'en' ? 'es' : 'en';
+    localStorage.setItem('qr-lang', currentLang);
+    applyLang(currentLang);
+  }
+
+  // ── QR logic ─────────────────────────────────────────────────────────────────
   let activeTab = 'url';
   let currentData = '';
 
@@ -239,6 +397,13 @@
       return (v.startsWith('http://') || v.startsWith('https://')) ? v : 'https://' + v;
     }
     if (activeTab === 'text') return document.getElementById('textInput').value.trim();
+    if (activeTab === 'whatsapp') {
+      const ph = document.getElementById('waPhone').value.trim();
+      if (!ph) return '';
+      const digits = ph.replace(/[^\d]/g, '');
+      const msg = document.getElementById('waMessage').value.trim();
+      return msg ? `https://wa.me/${digits}?text=${encodeURIComponent(msg)}` : `https://wa.me/${digits}`;
+    }
     if (activeTab === 'contact') {
       const fn = document.getElementById('firstName').value.trim();
       const ln = document.getElementById('lastName').value.trim();
@@ -292,12 +457,13 @@
 
   function copyData() {
     if (!currentData) return;
+    const t = translations[currentLang];
     navigator.clipboard.writeText(currentData).then(() => {
-      document.getElementById('copyLabel').textContent = 'Copied!';
+      document.getElementById('copyLabel').textContent = t.btn_copied;
       document.getElementById('copyIcon').innerHTML = '<polyline points="20 6 9 17 4 12"/>';
       document.getElementById('copyIcon').style.stroke = '#059669';
       setTimeout(() => {
-        document.getElementById('copyLabel').textContent = 'Copy data';
+        document.getElementById('copyLabel').textContent = t.btn_copy;
         document.getElementById('copyIcon').innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>';
         document.getElementById('copyIcon').style.stroke = '';
       }, 2000);
@@ -305,10 +471,13 @@
   }
 
   function resetForm() {
-    ['urlInput','textInput','firstName','lastName','phone','email','org','contactUrl']
+    ['urlInput','textInput','firstName','lastName','phone','email','org','contactUrl','waPhone','waMessage']
       .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     updateQR();
   }
+
+  // Apply saved language on load
+  applyLang(currentLang);
 </script>
 </body>
 </html>
