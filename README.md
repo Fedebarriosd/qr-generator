@@ -1,11 +1,12 @@
 # QR Generator
 
-A lightweight, offline-first QR code generator that runs directly in your browser — no server, no dependencies, no data stored.
+A lightweight, offline-first QR code generator that runs directly in your browser. No server, no dependencies, no data stored.
 
-Supports three modes:
+Supports four modes:
 - **URL** — generate a QR code from any web address
 - **Text** — encode any plain text
 - **Contact** — create a scannable vCard with name, phone, email, organization, and website
+- **WhatsApp** — make a quick link to your WhatsApp chat
 
 ---
 
